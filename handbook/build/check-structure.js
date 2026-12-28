@@ -23,7 +23,7 @@ for (const f of files) {
   for (const line of lines) {
     const fence = /^\s*```(\w*)/.exec(line);
     if (fence) {
-      if (!inFence && fence[1] === 'mermaid') p.mermaid++;
+      if (!inFence && (fence[1] === 'mermaid' || fence[1] === 'figure')) p.mermaid++;
       else if (!inFence && fence[1]) p.code++;
       inFence = !inFence;
       continue;
@@ -80,7 +80,7 @@ for (const pn of [...parts.keys()].sort()) {
 const missing = [];
 for (let i = 1; i <= 50; i++) { const k = String(i).padStart(2, '0'); if (!parts.has(k)) missing.push(i); }
 
-console.log(`\nTOTAL: ${files.length} files, ${totalWords.toLocaleString()} words, ${totalMermaid} mermaid diagrams, ${totalCode} code blocks, ${parts.size}/50 parts`);
+console.log(`\nTOTAL: ${files.length} files, ${totalWords.toLocaleString()} words, ${totalMermaid} diagrams, ${totalCode} code blocks, ${parts.size}/50 parts`);
 if (missing.length) console.log(`MISSING PARTS: ${missing.join(', ')}`);
 if (warn.length) { console.log(`\nWARNINGS (${warn.length}):`); warn.forEach(w => console.log('  - ' + w)); }
 if (problems.length) { console.log(`\nPROBLEMS (${problems.length}):`); problems.forEach(p => console.log('  - ' + p)); }

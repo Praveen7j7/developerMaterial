@@ -158,6 +158,10 @@ Error: invalid amount
     at process.processTimers (node:internal/timers:618:7)
 ```
 
+```figure callback-throw
+The error is thrown 10 ms after the try block has gone, so there is no catch left to land in.
+```
+
 Step by step: `chargeCard` registers a timer and returns at once. Nothing has gone wrong yet, so the `catch` has nothing to catch, and the `try/catch` block finishes. Ten milliseconds later the timer callback runs and throws. By then the `try` is long gone; there is no handler anywhere on the stack, so Node prints the error and **the whole process exits**. In a server that means every user's request dies, not just this one. The fix is to never `throw` inside a callback; pass the error to the callback instead (`callback(new Error('invalid amount'))`).
 
 **Bug 2: a missing `return` calls the callback twice.**

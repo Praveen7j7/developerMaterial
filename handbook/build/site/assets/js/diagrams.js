@@ -65,7 +65,7 @@
   var dlg = BH.$('#diagram-dlg'), stage = dlg && BH.$('.dg-stage', dlg), zoom = 1, base = 0, svgEl = null;
   function apply() { if (svgEl) { svgEl.style.width = Math.round(base * zoom) + 'px'; svgEl.style.maxWidth = 'none'; } }
   function open(fig) {
-    var src = fig.querySelector('pre.mermaid svg');
+    var src = fig.querySelector('pre.mermaid svg, svg.fig');
     if (!src || !dlg) { var pre = fig.querySelector('pre.mermaid'); if (pre) want(pre); return; }
     stage.innerHTML = '';
     svgEl = src.cloneNode(true); svgEl.removeAttribute('style'); svgEl.removeAttribute('height');
@@ -77,7 +77,7 @@
     BH._fit = zoom;
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.diagram-open, .diagram[data-ready] pre.mermaid') : null;
+    var b = e.target.closest ? e.target.closest('.diagram-open, .diagram[data-ready] pre.mermaid, .fig-scroll') : null;
     if (b) open(b.closest('.diagram'));
   });
   BH.action('zoom-in', function () { zoom = Math.min(zoom * 1.3, 6); apply(); });

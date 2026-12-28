@@ -32,7 +32,7 @@ function countFences(md) {
   for (const line of md.split('\n')) {
     const f = /^\s*```\s*(\w*)/.exec(line);
     if (!f) continue;
-    if (!inFence) { if (f[1] === 'mermaid') diagrams++; else code++; }
+    if (!inFence) { if (f[1] === 'mermaid' || f[1] === 'figure') diagrams++; else code++; }
     inFence = !inFence;
   }
   return { diagrams, code };

@@ -134,7 +134,7 @@ Make the checklist items specific to the part when you can (add part-specific it
 - Do not write a table of contents inside your part; the build generates it.
 - Do not write "Part NN" cross-references by page; refer to other parts by number and name, e.g. "see Part 20 — Database Transactions".
 - Use GitHub-flavored Markdown. Tables for comparisons and decision matrices. Checklists with `- [ ]`.
-- Every code block must have a language tag: `ts`, `sql`, `bash`, `yaml`, `json`, `dockerfile`, `text`, `mermaid`.
+- Every code block must have a language tag: `ts`, `sql`, `bash`, `yaml`, `json`, `dockerfile`, `text`, `mermaid`, `figure`.
 - Use ASCII arrows (`->`) or the word "then" inside prose; unicode arrows (`↓`, `→`) are allowed only inside `text` code blocks for diagrams.
 
 ## 6. Diagrams (Mermaid) — use them aggressively but keep them VALID
@@ -151,6 +151,18 @@ Rules that keep diagrams from breaking at render time:
 - Keep each diagram under ~25 nodes. Prefer several small diagrams to one giant one.
 - No `%%` comments, no `click` directives, no `style` lines with unusual colors, no `subgraph` titles containing quotes or brackets (plain `subgraph Workers` is fine; `subgraph "Background Workers"` is also fine).
 - Also use simple ASCII diagrams inside ```text fences where a mermaid diagram would be overkill (request pipelines, arrows between layers).
+
+### Hand-laid figures (timelines and the event loop)
+
+When the point is *time* (waits that overlap, a blocked thread, what runs before what), use a `figure` fence. It names a drawing in `build/figures.js`; the body is a one-sentence caption that states the claim.
+
+~~~markdown
+```figure serial-parallel
+Independent waits can overlap, so the total is the slowest one, not the sum.
+```
+~~~
+
+To add one, add an entry to `FIGURES` in `build/figures.js` (`timeline({...})` covers most cases). The build stops on an unknown name or a missing caption.
 
 ## 7. Code quality rules
 

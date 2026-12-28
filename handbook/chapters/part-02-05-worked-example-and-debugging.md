@@ -119,6 +119,23 @@ scenario 3: a newer call supersedes an older one
 
 #### How it works
 
+The whole function as one picture:
+
+```mermaid
+flowchart TB
+    start["fetchPrice called"] --> abort["Abort any older call for this product"]
+    abort --> attempt["Call the pricing service, 1 second limit"]
+    attempt -->|"answered"| live["Save to cache, return live price"]
+    attempt -->|"failed"| sup{"Superseded by a newer call?"}
+    sup -->|"yes"| stop["Rethrow, do not retry"]
+    sup -->|"no"| left{"Attempts left?"}
+    left -->|"yes"| nap["Sleep 100 ms, then 200 ms"]
+    nap --> attempt
+    left -->|"no"| cache{"Price in cache?"}
+    cache -->|"yes"| cached["Return cached price"]
+    cache -->|"no"| fail["Throw: no price available"]
+```
+
 Trace scenario 1, the hung service, through the code:
 
 1. No older call exists, so `inFlight.get('42')?.abort(...)` does nothing. (`?.` means "only call this if the left side is not `undefined`".) We create a controller and remember it.
@@ -128,6 +145,10 @@ Trace scenario 1, the hung service, through the code:
 5. The loop ends. The cache has `1299` for product 42, so we return it, marked `source: 'cache'`.
 6. `finally` removes our controller from `inFlight`. Total: 1000 + 100 + 1000 + 200 + 1000 = 3,300 ms, and we measured 3,307 ms. That meets "never longer than about 3 seconds".
 
+```figure price-retries
+Scenario 1 on a clock: three 1-second attempts and two short sleeps, then the cached price at about 3,300 ms.
+```
+
 Scenario 3, the superseded call:
 
 1. The older call starts and waits on a 500 ms answer.
@@ -135,6 +156,10 @@ Scenario 3, the superseded call:
 3. The older call's mock rejects with that reason. The `catch` sees `controller.signal.aborted` and rethrows instead of retrying; retrying a deliberate cancellation would defeat the point.
 4. The older call's `finally` sees that `inFlight` now holds the **newer** controller and leaves it alone. Without that `===` check, the old call would delete the new call's entry.
 5. The newer call answers 500 ms after it started, about 600 ms into the scenario.
+
+```figure price-superseded
+Scenario 3 on a clock: the newer call aborts the older one at 100 ms and is the only one to return a price.
+```
 
 #### Production scenario
 

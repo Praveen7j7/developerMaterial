@@ -16,6 +16,7 @@ const path = require('path');
 const { marked } = require('marked');
 const hljs = require('highlight.js');
 const { sanitizeMermaid } = require('./mermaid-sanitize');
+const { figureSvg, BOOK_CSS } = require('./figures');
 
 const ROOT = path.resolve(__dirname, '..');
 const CHAPTERS = path.join(ROOT, 'chapters');
@@ -96,6 +97,10 @@ function renderBody(md, headings, mermaidSink) {
       if (mermaidSink) mermaidSink.push(clean);
       return `<pre class="mermaid">${escapeHtml(clean)}</pre>\n`;
     }
+    if (lang === 'figure') {
+      const f = figureSvg(infostring, code);
+      return `<figure class="fig-book">${f.svg}<figcaption>${f.caption}</figcaption></figure>\n`;
+    }
     const l = LANGMAP[lang] || lang;
     let html;
     if (l && hljs.getLanguage(l)) { try { html = hljs.highlight(code, { language: l, ignoreIllegals: true }).value; } catch { html = escapeHtml(code); } }
@@ -140,7 +145,7 @@ th{background:var(--panel)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 img{max-width:100%}
 .hljs{background:transparent!important}
-`;
+${BOOK_CSS}`;
 
 const webCss = baseCss + `
 .layout{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:100vh}

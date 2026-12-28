@@ -64,6 +64,10 @@ req 1: query done after 30 ms
 req 1 response | req 2 response
 ```
 
+```figure await-trace
+Await pauses the function (dashed), not the thread. The solid slivers are the only moments your JavaScript runs.
+```
+
 Trace it line by line:
 
 1. `handleRequest('req 1', 30)` starts running **synchronously**. It prints its first line, reaches `await`, and pauses. At that moment the call returns a pending promise, which we store in `first`.
@@ -199,6 +203,10 @@ for...of version:
   saved probe-02
   saved gloves-10
   all lines saved (true this time)
+```
+
+```figure foreach-await
+forEach throws the three promises away, so "all saved" is printed first. for...of waits for each one.
 ```
 
 `forEach` calls your `async` callback three times and throws away the three promises it gets back. It cannot wait for something it ignores. So the "all saved" line runs first, and in a real handler the HTTP response would go out before the rows were written. If one save failed, nothing would catch it.
@@ -454,6 +462,10 @@ try {
 
 The difference between the two: a timeout wrapper makes **your code** stop waiting, but the underlying work may keep running and finish later (wasting resources). `AbortController` actually **cancels** the underlying work (closes the socket, stops the fetch). Prefer real cancellation where the API supports it.
 
+```figure timeout-vs-abort
+Both give you control back at the same moment. Only cancellation stops the work behind it.
+```
+
 #### A real timeout against a hung server
 
 You can watch real cancellation work on your own machine. The script below starts a tiny HTTP server that accepts requests and never answers, which is exactly what the hung pricing service in the production scenario did. Then it calls it with `AbortSignal.timeout(500)`, the one-line shortcut for "an `AbortController` that aborts itself after 500 ms".
@@ -546,6 +558,10 @@ A checkout endpoint calls a pricing service. One afternoon the pricing service d
 #### Failure scenario
 
 A search endpoint fired a database query on every keystroke. Users typing fast generated bursts of requests; the late ones returned after the early ones, so results flickered and sometimes showed stale matches for a query the user had already changed. The fix was an `AbortController` per request: when a new keystroke arrived, the previous in-flight query was aborted, so only the latest query's results ever rendered. Cancellation is not only about saving resources; it is sometimes about correctness.
+
+```figure stale-response
+Answers can arrive out of order. Cancelling the older search means it can never overwrite the newer one.
+```
 
 #### Edge cases & failure modes
 

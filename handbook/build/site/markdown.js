@@ -11,6 +11,7 @@ const { marked } = require('marked');
 const hljs = require('highlight.js');
 require('../hljs-extra')(hljs);
 const { sanitizeMermaid } = require('../mermaid-sanitize');
+const { figureSvg } = require('../figures');
 const { TEACHING_BLOCKS } = require('./config');
 const { slugify, escapeHtml, stripTags } = require('./util');
 const { icon } = require('./icons');
@@ -148,6 +149,11 @@ function renderPart(part, titleCard) {
     const lang = (infostring || '').trim().split(/\s+/)[0].toLowerCase();
     if (lang === 'mermaid') {
       return `<figure class="diagram"><pre class="mermaid">${escapeHtml(sanitizeMermaid(code))}</pre>` +
+        `<button type="button" class="diagram-open" aria-label="Open diagram full screen" title="Open full screen">${icon('maximize-2')}</button></figure>\n`;
+    }
+    if (lang === 'figure') {
+      const f = figureSvg(infostring, code);
+      return `<figure class="diagram diagram-fig" data-ready><div class="fig-scroll">${f.svg}</div><figcaption>${f.caption}</figcaption>` +
         `<button type="button" class="diagram-open" aria-label="Open diagram full screen" title="Open full screen">${icon('maximize-2')}</button></figure>\n`;
     }
     const l = LANGMAP[lang] || lang;

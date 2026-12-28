@@ -120,6 +120,10 @@ Everything about chaining follows from three rules about what you do inside a `.
 | return a promise | waits until that promise settles, then receives its value |
 | throw an error (or return a rejected promise) | is skipped; the chain jumps to the nearest `.catch` |
 
+```figure then-tracks
+The chain below as two tracks: a throw drops to the failure track, skips every .then on the way, and .catch brings it back.
+```
+
 Here are all three in one runnable chain, using an order subtotal in cents:
 
 ```ts
@@ -178,6 +182,10 @@ step 3: told the customer "all done"
 receipt sent
 ```
 
+```figure forgotten-return
+One missing return, and the customer hears "all done" while the receipt is still being sent.
+```
+
 Because the second step's callback returns nothing (`undefined`, which is rule 1, a plain value), step 3 runs at once. The receipt arrives afterwards. If `sendReceipt` had failed, its error would have escaped the chain entirely, because nothing was waiting on it. The fix is `return sendReceipt();`, or the arrow shorthand without braces: `.then(() => sendReceipt())`. An arrow function with no braces returns its expression automatically; with braces it returns nothing unless you write `return`. That one pair of braces causes this bug more often than anything else.
 
 #### Promise callbacks run before timers
@@ -196,6 +204,10 @@ console.log('2: sync');
 2: sync
 3: promise callback
 4: timer
+```
+
+```figure microtask-order
+Everything on the call stack runs first, then every microtask, and only then a timer.
 ```
 
 Synchronous code always runs first. After that, callbacks from already-settled promises run **before** timer callbacks, even a 0 ms timer. The beginner's version of the rule: *promise callbacks go in a small priority queue that is emptied completely before the event loop moves on to timers and I/O.* The proper names are the **microtask queue** (promises) and the **macrotask** or task queues (timers, I/O); Part 13.17 explains them in full. You rarely need this in day-to-day code, but you will need it the first time a test prints lines in an order you did not expect.
@@ -222,6 +234,10 @@ const data = await Promise.race([
 ]);
 
 // Promise.any: resolve as soon as the first SUCCESS; useful for redundant sources.
+```
+
+```figure promise-combinators
+The same three sends (email 40 ms, push 20 ms, sms failing at 10 ms) and the moment each combinator gives its answer.
 ```
 
 The difference between `Promise.all` and `Promise.allSettled` matters in production. `Promise.all` **short-circuits**: the moment one promise rejects, the combined promise rejects, and you lose the other results (they still run, but you do not see their outcomes). Use `Promise.all` when you need every one to succeed (fetch three things to build a page — if one fails, the page fails). Use `Promise.allSettled` when you want all outcomes regardless (send three notifications — report which succeeded and which failed, do not abandon the rest).
@@ -287,6 +303,10 @@ async function parallel(id: string) {
   ]);
   return { a, b, c };                      // ~5 ms total
 }
+```
+
+```figure serial-parallel
+Independent waits can overlap, so the parallel total is the slowest one, not the sum.
 ```
 
 This is one of the most common real performance wins. Three independent 40 ms calls take 120 ms serially and 40 ms in parallel. On an endpoint that does several independent lookups, switching from serial `await`s to `Promise.all` can cut latency by 3x with a one-line change. Only parallelize **independent** work; if step B needs step A's result, they must be serial.
@@ -424,6 +444,10 @@ console.log(summary, `max in flight: ${maxInFlight}`, `took ${Date.now() - start
 
 ```text
 { succeeded: 86, failed: 14 } max in flight: 10 took 209 ms
+```
+
+```figure worker-pool
+The same pool drawn small: 8 emails, a limit of 3. Each worker takes the next email as soon as it is free, so there are never more than 3 at once.
 ```
 
 Check it against the acceptance criteria. 100 emails at 20 ms each, 10 at a time, is 10 rounds of about 20 ms, so roughly 200 ms; we measured 209 ms. The counter proves no more than 10 were ever in flight. The 14 failures (every 7th user) did not stop the other 86. Why is `next++` safe when ten workers share it? Because JavaScript runs one piece of code at a time and there is no `await` between reading `next` and increasing it, so no other worker can sneak in between. In production you would usually reach for a small library such as `p-limit` instead of writing this yourself, but now you know what it does inside.

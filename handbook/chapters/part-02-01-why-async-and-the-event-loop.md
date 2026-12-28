@@ -32,20 +32,8 @@ The crucial consequence: if the chef ever does a task that cannot be set aside â
 
 Here is the beginner's picture of the event loop. (Part 13.16 to 13.18 cover the event loop phases, microtasks, macrotasks and libuv in full.)
 
-```text
-  Your synchronous code runs top to bottom on the one thread.
-        |
-        |  hits a slow operation (query, HTTP, timer, file read)
-        v
-  Node hands it to the OS / a thread pool and registers a callback
-        |
-        |  your code keeps running; the thread is free
-        v
-  [ Event loop ] keeps checking: "is any result ready?"
-        |
-        |  when a result arrives, its callback is queued
-        v
-  The callback runs on the one thread when it is free again
+```figure event-loop
+Slow work leaves your one thread, waits elsewhere, and comes back through a queue. The event loop moves the next callback onto the call stack only when the stack is empty. (The two queues are explained in 2.3.)
 ```
 
 Three things to take away:
@@ -89,6 +77,10 @@ A: request 1 arrives, query sent
 B: request 2 arrives, query sent
 C: request 2 query result
 D: request 1 query result
+```
+
+```figure two-requests
+Two waits overlap while the one thread sits free, so both queries finish in about 20 ms, not 30.
 ```
 
 Here is what the one thread does, moment by moment:
@@ -142,6 +134,10 @@ t=851 ms  CSV parse finished
 t=851 ms  other users served (gap 648 ms)
 t=952 ms  other users served (gap 101 ms)
 t=1053 ms  other users served (gap 101 ms)
+```
+
+```figure blocked-loop
+One long computation holds the thread, and every beat due in that time (red) is lost.
 ```
 
 Look at the gap of `648 ms`. The heartbeat wanted to run at 300, 400 and so on up to 800 ms, but the thread was stuck in the `while` loop. Those beats were simply skipped, and the next one ran the moment the loop let go. In a real server, every request that arrived during those 600 ms waited up to 600 ms extra, no matter how simple it was. That delay is called **event-loop lag**, and production teams graph it (Part 13.27 shows how).
