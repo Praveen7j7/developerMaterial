@@ -176,6 +176,10 @@ Two headers you did not write appeared by themselves. Node added `Date`, and bec
 
 A product API server handles 3,000 requests per second. Each request is independent: it arrives, the server reads it, queries PostgreSQL, builds a response and sends it, all in a few milliseconds, then forgets about it. Because each request is self-contained, the business can run twenty identical copies of the server behind a **load balancer** (a server in front of them that hands each incoming request to one of the copies; Part 50.7 covers it in depth), and any copy can handle any request — there is no "your" server that remembers you. This is only possible because of the stateless request-response model.
 
+```figure stateless-servers
+No copy remembers the client, so the load balancer can send any request to any copy.
+```
+
 #### Edge cases & failure modes
 
 - **The request never arrives** (network drops). The client sees a timeout and may retry.
@@ -300,16 +304,18 @@ after POST + retry: 2 orders [ 'ord_1001', 'ord_1002' ]
 after PUT + retry:  1 order  [ 'ord_2001' ]
 ```
 
+```figure retry-after-lost-reply
+The client cannot tell a lost reply from a failed request, so it retries. PUT survives that; a plain POST does not.
+```
+
 The `POST` retry created a second order: the customer is charged twice. The `PUT` retry wrote the same thing to the same place: no harm done. Real APIs make `POST` safe to retry with an **idempotency key**, a unique id the client sends in a header so the server can recognize a repeat (Part 18.12 and Part 33.12).
 
 #### How it works — the URL
 
 A URL (Uniform Resource Locator) is the address of what the client wants to act on. Its parts:
 
-```text
-https://api.shop.example.com:443/v1/products/42?color=red&size=l#reviews
-\___/   \____________________/\_/\_____________/\_____________/\______/
-scheme        host           port   path          query        fragment
+```figure url-anatomy
+One address, six parts. Everything except the fragment reaches your server.
 ```
 
 - **Scheme**: `https` (encrypted) or `http` (not). Always `https` in production.

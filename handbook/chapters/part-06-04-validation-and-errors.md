@@ -108,6 +108,10 @@ async remove(id: string): Promise<void> {
 }
 ```
 
+```figure limit-plus-one
+Asking for one row too many answers "is there another page?" without a second query.
+```
+
 The controller stays thin:
 
 ```ts

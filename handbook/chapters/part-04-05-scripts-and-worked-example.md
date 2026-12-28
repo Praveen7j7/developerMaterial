@@ -267,6 +267,10 @@ history | tail -n 15 > ~/incident-2026-11-05.txt    # the exact commands you ran
 
 In the morning, the database team finds that a security-group change at 01:46 removed the API servers' access to port 5432. (A **security group** is the cloud's firewall: a list of rules saying which machines may connect to which ports. One wrong edit silently blocks traffic, which is why the connection timed out instead of being refused. Part 50.9 covers cloud networking.) The postmortem's action items include an alert on database connection errors and a script, `ci/check-db-reachability.sh`, that runs the `nc` check from every API server after each infrastructure change.
 
+```figure oncall-elimination
+Each cheap question rules out one layer, until only the network is left.
+```
+
 #### What made this fast
 
 | Step | Time | Ruled out |

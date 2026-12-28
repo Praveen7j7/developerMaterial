@@ -18,13 +18,8 @@ Think of each file as a room with three kinds of visitor: the owner (you), membe
 
 Run `ls -l` and the first column shows the permissions:
 
-```text
--rwxr-xr--  1 alice  devs  4096 Nov  4 09:30 deploy.sh
- \_/\_/\_/
-  |  |  └── others: r-- (read only)
-  |  └───── group (devs): r-x (read + execute)
-  └──────── owner (alice): rwx (read + write + execute)
-first char: - file, d directory, l symbolic link
+```figure permission-bits
+The first column of ls -l for deploy.sh, -rwxr-xr--, read as one type letter and three groups of three.
 ```
 
 Each triple is `r` (read), `w` (write), `x` (execute), or `-` if not granted. Read lets you see the contents; write lets you change them; execute lets you run the file as a program (for a directory, execute means "enter it").
@@ -189,6 +184,10 @@ kill -HUP 4521       # send SIGHUP: often "reload your config"
 
 The difference between `kill` (SIGTERM) and `kill -9` (SIGKILL) is important. SIGTERM asks the process to shut down cleanly — finish in-flight requests, close database connections, flush logs. A well-written server catches SIGTERM and does exactly that (graceful shutdown, Part 34 — Reliability Engineering, 34.13). SIGKILL cannot be caught; it stops the process instantly, mid-request, leaving connections dangling. Always try SIGTERM first; use SIGKILL only when a process ignores SIGTERM.
 
+```figure sigterm-sigkill
+SIGTERM lets the program finish what it started. SIGKILL gives it no chance to.
+```
+
 #### Foreground, background and jobs
 
 ```bash
@@ -199,6 +198,18 @@ fg                      # bring the most recent background job to the foreground
 nohup node server.js &  # keep running even after you log out
 Ctrl+C                  # send SIGINT: stop the foreground process
 Ctrl+Z                  # suspend the foreground process (resume with fg)
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Foreground: node server.js
+    [*] --> Background: node server.js &
+    Foreground --> Stopped: Ctrl+Z
+    Stopped --> Foreground: fg
+    Stopped --> Background: bg
+    Background --> Foreground: fg
+    Foreground --> [*]: Ctrl+C
+    Background --> [*]: kill PID
 ```
 
 For real servers you do not run processes with `&`; you use a process manager (`systemd`, or `pm2` for Node, or a container orchestrator like Kubernetes, Part 49) that restarts them on crash and starts them on boot. But knowing the manual commands helps you understand what those managers do.
@@ -327,6 +338,10 @@ command > out.txt 2>&1      # write both stdout and stderr to one file
 command < input.txt        # read stdin from a file
 ```
 
+```figure three-streams
+Results and errors leave by two different doors, which is why a pipe does not see error messages.
+```
+
 The essential text tools:
 
 ```bash
@@ -365,6 +380,10 @@ grep "/login" access.log | cut -d' ' -f1 | sort | uniq | wc -l
 ```
 
 The second pipeline is the pattern to internalize: `grep` to filter, `cut` to extract a field, `sort` then `uniq -c` to count occurrences, `sort -rn` to rank, `head` to take the top. That one pattern answers "what are the most common X" for almost any log. You will use it hundreds of times.
+
+```figure log-pipeline
+The "most common X" pattern on five log lines. Without the first sort, uniq would not see the equal lines side by side.
+```
 
 #### Searching the filesystem
 

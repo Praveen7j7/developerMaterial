@@ -51,6 +51,10 @@ Key ideas visible here. A **primary key** (`id`) uniquely identifies each row. *
 SELECT * FROM products WHERE name = $1;   -- the driver sends $1 separately from the SQL
 ```
 
+```figure sql-injection
+The same hostile input, twice. A parameter can only ever be a value, never a command.
+```
+
 The ORM and the database driver parameterize for you, which is one of the main reasons to use them. But you must understand the rule, because the day you write a raw query, this is on you.
 
 #### Practical example — do it by hand once
@@ -194,6 +198,10 @@ export class Product {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 }
+```
+
+```figure orm-mapping
+Each property is one column. TypeORM translates in both directions.
 ```
 
 The entity is the TypeScript mirror of the table. Each `@Column` maps a class property to a database column. Note `name: 'price_cents'` maps the camelCase TypeScript property to the snake_case database column — a common convention (Part 20.10 on mapping).

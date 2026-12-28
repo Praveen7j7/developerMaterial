@@ -73,6 +73,10 @@ Service      holds business logic. Called by controllers. Knows nothing about HT
 Module       groups related controllers and services and declares their wiring.
 ```
 
+```figure nest-layers
+A request passes through the layers one by one, and each layer has one job.
+```
+
 This separation is the single most important convention in NestJS and in good backend design generally (Part 15, Part 16). The controller's job is to translate between HTTP and your logic — parse the request, call a service, shape the response. The service's job is the actual work, with no knowledge of HTTP. Keeping them separate means your logic is testable without a web server and your HTTP handling is thin and uniform.
 
 #### Practical example — the generated hello endpoint

@@ -194,6 +194,10 @@ git reset --hard HEAD~1                       # undo it AND delete its changes: 
 git revert a43fe07                            # opens the editor with "Revert ..." as the message
 ```
 
+```figure reset-modes
+All three undo the commit. They differ in what happens to its changes.
+```
+
 And the safety net. Git records every place `HEAD` has pointed in the **reflog**, for about 90 days by default:
 
 ```bash
@@ -204,6 +208,10 @@ git reset --hard 4d2a771                              # go back to it: the commi
 ```
 
 The reflog is local to your machine and only knows about commits that existed on it. Changes you never committed, discarded with `git restore` or `reset --hard`, are not in it, which is why committing often is itself a safety measure.
+
+```figure revert-vs-reset
+Reset removes the commit from the branch; revert keeps it and adds a second one that cancels it.
+```
 
 Which command, when:
 
@@ -395,6 +403,10 @@ git blame -L 40,60 src/orders/orders.service.ts   # who last changed lines 40 to
 ```
 
 The two-dot and three-dot forms of `diff` differ in a way that matters for reviews: three dots compares the feature branch with the point where it left `main`, which is exactly what a pull request shows; two dots compares the two tips, so changes that landed on `main` since then also appear.
+
+```figure diff-dots
+Main gained commit M after your branch started at S. Two dots include that difference, three dots ignore it.
+```
 
 #### Practical example — "discounts are wrong since yesterday"
 

@@ -148,6 +148,10 @@ Map each line of output back to an idea from this Part:
 | First `DELETE /v1/products/43` | `204` | Done, nothing to send back |
 | Second `DELETE` | `404` | The state is the same (gone), so `DELETE` is still idempotent (3.2) |
 
+```figure create-product-checks
+How the create route decides: each check can stop the request with its own status code, cheapest check first.
+```
+
 Every error has the same shape, `{"error":{"code","message"}}`, so a client needs one piece of code to handle all of them. The server keeps nothing about the client between requests: it is stateless, though the `products` map itself lives in memory and vanishes on restart, which is exactly the problem Part 6 solves with PostgreSQL.
 
 #### Production scenario

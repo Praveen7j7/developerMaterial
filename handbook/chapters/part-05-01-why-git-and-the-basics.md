@@ -26,12 +26,8 @@ Imagine a photographer taking a snapshot of your entire project every time you f
 
 Git tracks your project through three "places" a change moves through:
 
-```text
-Working directory  ->  Staging area (index)  ->  Repository (commits)
-   (your files)         (changes you          (permanent history)
-                         marked to save)
-      |                       |                        |
-   you edit               git add                  git commit
+```figure git-places
+A change moves left to right. Staging is where you choose what the next commit will contain.
 ```
 
 1. **Working directory**: the actual files you edit. Git watches them and notices changes.
@@ -225,6 +221,10 @@ flowchart LR
 ```
 
 Here, two feature branches grew from the same point on `main`. Each developer works independently. When each is ready and reviewed, it merges back into `main`.
+
+```figure branch-pointers
+A branch is a label on a commit. Committing moves the label you are on (HEAD) and leaves main where it was.
+```
 
 #### Branch naming
 

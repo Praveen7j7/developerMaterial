@@ -278,6 +278,10 @@ sudo nano /etc/myapp/config.env                 # 6. set LOG_LEVEL=info, then re
 
 Why `truncate` and not `rm`? If you delete a file that a running program still has open, the program keeps writing to it and the space is **not** freed until the program closes it: `df` still shows 100 %. Emptying the file in place frees the space immediately. The lasting fix is log rotation and a disk-space alert at 80 %. **Log rotation** means regularly starting a fresh log file and compressing or deleting old ones, so logs never fill the disk; the `logrotate` tool does it, or the app logs to stdout and the platform keeps the logs (Part 47.2).
 
+```figure rm-vs-truncate
+Deleting a file that a program still has open frees nothing. Emptying it frees the space at once.
+```
+
 #### Practical example — the "slow server" check
 
 Users report the admin site is slow. Before reading any code:

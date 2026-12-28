@@ -207,6 +207,8 @@ html:not(.js) .diagram-open { display: none; }
 .fig .f-b { font-weight: 700; }
 .fig .f-xs { font-size: 11.5px; fill: var(--ink-2); }
 .fig .f-dim { fill: var(--muted); }
+.fig .f-big { font-size: 18px; font-weight: 700; }
+.fig .f-mono { font: 500 11.5px var(--font-mono); }
 .fig .f-box, .fig .f-pale { fill: var(--v-tint); stroke: var(--v); stroke-width: 1.3; }
 .fig .f-chip { fill: var(--surface); stroke: var(--v); stroke-width: 1; }
 .fig .f-run { fill: var(--v-mid); stroke: var(--v); stroke-width: 1.8; }

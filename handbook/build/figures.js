@@ -192,6 +192,8 @@ const FIGURES = {
     { label: 'newer call', bars: [{ from: 100, to: 600, hue: 'blue', t: 'waiting for the slow service, 500 ms' }], marks: [{ at: 600, hue: 'green', t: 'live price' }] } ] }),
 };
 
+Object.assign(FIGURES, require('./figures-parts-3-6')({ box, panel, arrow, text, rect, g, timeline }));
+
 // info: the fence info string ("figure event-loop"); caption: the fence body, plain text.
 function figureSvg(info, caption) {
   const name = info.trim().split(/\s+/)[1];
@@ -211,7 +213,7 @@ figure.fig-book{margin:1rem 0;padding:.8rem 1rem;border:1px solid var(--border);
 .fig-book [data-vol="2"]{--v:#3e61a4;--t:#e7f1ff;--m:#c6d8f9}.fig-book [data-vol="3"]{--v:#007677;--t:#def6f5;--m:#b2e2e2}
 .fig-book [data-vol="4"]{--v:#735097;--t:#f4ecfe;--m:#dfd0f3}.fig-book [data-vol="5"]{--v:#9a4541;--t:#ffeae8;--m:#f7cbc7}
 .fig text{font:500 12.5px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#221e19}
-.fig .f-h{font-size:14px;font-weight:700}.fig .f-b{font-weight:700}.fig .f-xs{font-size:11.5px;fill:#4a4238}.fig .f-dim{fill:#6e6355}
+.fig .f-h{font-size:14px;font-weight:700}.fig .f-b{font-weight:700}.fig .f-xs{font-size:11.5px;fill:#4a4238}.fig .f-dim{fill:#6e6355}.fig .f-big{font-size:18px;font-weight:700}.fig .f-mono{font:500 11.5px ui-monospace,Menlo,Consolas,monospace}
 .fig .f-box,.fig .f-pale{fill:var(--t);stroke:var(--v);stroke-width:1.3}.fig .f-chip{fill:#fff;stroke:var(--v)}
 .fig .f-run{fill:var(--m);stroke:var(--v);stroke-width:1.8}.fig .f-wait,.fig .f-ghost{fill:none;stroke:var(--v);stroke-width:1.2;stroke-dasharray:5 4}
 .fig .f-dot{fill:var(--v);stroke:#fff;stroke-width:1.5}.fig .f-line{fill:none;stroke:#6e6355;stroke-width:1.6}.fig .f-dash{stroke-dasharray:6 5}

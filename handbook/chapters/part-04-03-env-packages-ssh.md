@@ -29,6 +29,10 @@ PORT=4000 node dist/main.js
 
 `export` makes a variable available to programs the shell launches. Without `export`, the variable exists only in the shell itself, not in programs it starts. Variables set with `export` last only for the current shell session; when you close the terminal, they are gone. To persist them, you put them in a shell startup file (`~/.bashrc`, `~/.zshrc`) or, for an application, use a `.env` file loaded at startup.
 
+```figure env-inheritance
+A child process gets a copy of the exported variables and nothing else.
+```
+
 The `PATH` variable deserves special mention: it is a colon-separated list of directories the shell searches to find a command. When you type `node`, the shell looks through each directory in `PATH` for a program called `node`. "command not found" usually means the program is not in any `PATH` directory.
 
 #### .env files
@@ -202,6 +206,10 @@ Two directories and two files matter:
 - `node_modules/` is where the installed packages live; it is huge and never committed (it is in `.gitignore`).
 - `npm ci` installs exactly what the lock file says, which is what you use in automated builds for reproducibility; `npm install` may update the lock file.
 
+```figure npm-files
+You state a range, the lock file records the exact result, and node_modules is only the output.
+```
+
 #### Semantic versioning
 
 Versions follow `MAJOR.MINOR.PATCH` (for example `4.18.2`). A `MAJOR` bump may break compatibility; `MINOR` adds features compatibly; `PATCH` fixes bugs compatibly. The `^` in `^4.18.0` means "any `4.x.y` at or above this", allowing compatible updates but not a breaking major bump. Understanding this tells you how risky an upgrade is (Part 28 covers compatibility in depth).
@@ -332,6 +340,19 @@ rsync -avz ./dist/ alice@host:/var/www/app/  # efficient sync of a directory
 ssh-keygen -t ed25519 -C "alice@laptop"   # generate a key pair (ed25519 is modern, strong)
 # This creates ~/.ssh/id_ed25519 (private, SECRET) and ~/.ssh/id_ed25519.pub (public, shareable)
 ssh-copy-id alice@host                      # install your public key on the server
+```
+
+```mermaid
+sequenceDiagram
+    participant L as Your laptop, private key
+    participant S as Server, public key
+    L->>S: I am alice, and this is my public key
+    S->>S: is that key in alice's authorized_keys?
+    L->>L: sign this session with the private key
+    L->>S: the signature
+    S->>S: check the signature with the public key
+    S-->>L: welcome, here is a shell
+    Note over L,S: The private key never leaves your laptop
 ```
 
 The private key is the most sensitive file you own — anyone with it can log in as you. It is stored `600` (owner-only, 4.2) and often protected with a passphrase. Never share it, never commit it, never email it.

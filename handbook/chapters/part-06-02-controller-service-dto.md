@@ -140,6 +140,10 @@ curl -X POST http://localhost:3000/products \
 curl http://localhost:3000/products
 ```
 
+```figure validation-pipe
+The three requests above. The pipe stands in front of the controller, so bad input never reaches your code.
+```
+
 You wrote no validation logic, yet bad input, negative prices and injected fields are all rejected with clear messages and the correct `400` status. That is the framework and the DTO working together.
 
 #### Edge cases & failure modes

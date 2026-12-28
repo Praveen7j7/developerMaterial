@@ -27,6 +27,10 @@ git fetch                             # download remote changes WITHOUT merging 
 
 `origin` is the conventional name for the main remote (the one you cloned from). `git push -u origin <branch>` the first time links your local branch to a remote branch so later you can just type `git push` and `git pull`.
 
+```figure remote-sync
+Fetch only updates your copy of the remote. Pull also merges it into your branch.
+```
+
 The pull request workflow:
 
 ```mermaid
@@ -194,6 +198,10 @@ git switch main
 git pull                              # make sure main is current
 git merge feat/add-coupons            # merge the feature branch into main
 # If there are no conflicts, done. If there are, Git tells you which files conflict.
+```
+
+```figure merge-conflict
+A conflict means one line was changed in two ways since the branches split. Git asks you instead of guessing.
 ```
 
 When a conflict happens, Git marks the conflicting sections inside the file with markers:

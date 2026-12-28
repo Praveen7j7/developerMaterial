@@ -202,6 +202,10 @@ Small follow-up commits make re-review easy: the reviewer looks at only what cha
 | Squash and merge | One commit containing the whole pull request | Clean `main` history; one commit per feature, easy to revert |
 | Rebase and merge | Your commits replayed onto `main`, no merge commit | Straight history with individual commits |
 
+```figure merge-styles
+The same pull request (commits a and b) and what each button leaves on main.
+```
+
 Many teams choose squash: one pull request, one commit on `main`, with the pull request title as its message. Your branch's "fix typo" commits then never clutter `main`.
 
 **After the merge, clean up:**

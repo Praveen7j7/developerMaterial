@@ -186,6 +186,10 @@ Paths come in two kinds:
 - **Absolute** paths start from root: `/home/alice/app/src`. They mean the same thing no matter where you are.
 - **Relative** paths start from the current directory: `src/index.ts`, `../config`. `.` means "here", `..` means "the parent", `~` means "my home directory".
 
+```figure path-tree
+A relative path is directions from where you stand. An absolute path is a full address.
+```
+
 Hidden files start with a dot (`.env`, `.gitignore`) and do not show in a plain `ls`; use `ls -a` to see them. Backend configuration often lives in hidden files, so this matters.
 
 #### Reading files

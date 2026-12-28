@@ -16,12 +16,8 @@ Status codes are like the response you get when you mail a letter. `2xx` is "del
 
 #### How it works — the five families
 
-```text
-1xx  Informational   rare; "continue"                     (you can mostly ignore)
-2xx  Success         the request worked
-3xx  Redirection     go somewhere else for the resource
-4xx  Client error    the client did something wrong
-5xx  Server error    the server failed
+```figure status-families
+The first digit tells you whose problem it is and what to do next. (1xx, informational, is rare and you can mostly ignore it.)
 ```
 
 The ones you will use constantly:

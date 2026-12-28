@@ -16,6 +16,10 @@ Imagine a car factory. A unit test is the bench where a single brake pad is pres
 
 #### How it works
 
+```figure unit-vs-e2e
+A unit test runs one real piece next to a fake. An e2e test runs every piece for real.
+```
+
 **Unit test.** NestJS's `Test.createTestingModule` builds a small module for the test. We provide the real `ProductsService` and replace its repository with a fake object, using `getRepositoryToken(Product)`, the same token `@InjectRepository(Product)` asks for:
 
 ```ts
@@ -405,6 +409,10 @@ EXPOSE 3000
 CMD ["node", "dist/main.js"]
 ```
 
+```figure docker-stages
+The build tools stay behind in stage 1. Only the finished result is copied into the image.
+```
+
 ```text
 # .dockerignore: keep the build context small and secrets out of the image
 node_modules
@@ -453,6 +461,10 @@ services:
 
 volumes:
   db-data:
+```
+
+```figure compose-network
+Inside the network, containers find each other by service name. Only port 3000 is open to your laptop.
 ```
 
 #### Practical example — the whole system in three commands

@@ -56,6 +56,10 @@ Cursor pagination:  ?cursor=eyJ...&limit=20  (stable and fast; the professional 
 
 The short reason cursor pagination wins on large tables: with `?page=5000`, the database still has to walk past all the earlier rows to skip them, and a row added meanwhile shifts every page, so items repeat or go missing. A **cursor** is a bookmark ("continue after order 98,231"), so the database jumps straight there. That jump relies on an **index** on the cursor column (a sorted lookup list the database keeps, like the index at the back of a book); without one, the database would still have to scan. Part 18.5 covers it in depth; for now, remember that every list endpoint is paginated and returns a bounded page plus a way to get the next one.
 
+```figure offset-vs-cursor
+An offset counts rows from the top, so a new row shifts every page. A cursor remembers where you stopped.
+```
+
 #### Practical example — a consistent response shape
 
 A small but important discipline: make your responses predictable. A single resource returns the object; a list returns a page object with the items and pagination info; an error returns a consistent error shape.
@@ -246,6 +250,24 @@ Content-Type: application/json
 ```
 
 (Some response headers are trimmed from both outputs.) Look closely: the server **still answered with the data**. There is simply no `Access-Control-Allow-Origin` header, so a browser would refuse to hand the response to the evil page's JavaScript. curl does not care and printed it anyway. That is the whole lesson in one picture: CORS protects users' browsers from other websites; it is **not** a way to stop anyone else from calling your API. Authentication does that. Part 14.13 shows the NestJS `app.enableCors({ origin: [...] })` setup, and Part 81 covers browser security in depth.
+
+```mermaid
+sequenceDiagram
+    participant Pg as Page on shop.example.com
+    participant Br as Browser
+    participant API as API on another origin
+    Pg->>Br: fetch POST /v1/orders with JSON
+    Br->>API: OPTIONS preflight, may this origin POST?
+    alt origin is allowed
+        API-->>Br: 204 with Access-Control-Allow-Origin
+        Br->>API: the real POST
+        API-->>Br: the response, with Allow-Origin
+        Br-->>Pg: the page gets the data
+    else origin is not allowed
+        API-->>Br: an answer without Allow-Origin
+        Br-->>Pg: CORS error, the POST is never sent
+    end
+```
 
 #### Cookies and tokens
 
