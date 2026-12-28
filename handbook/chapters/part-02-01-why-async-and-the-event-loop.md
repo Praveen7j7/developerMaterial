@@ -36,6 +36,16 @@ Here is the beginner's picture of the event loop. (Part 13.16 to 13.18 cover the
 Slow work leaves your one thread, waits elsewhere, and comes back through a queue. The event loop moves the next callback onto the call stack only when the stack is empty. (The two queues are explained in 2.3.)
 ```
 
+The same picture in words:
+
+> Node.js runs your JavaScript on a single main thread, one callback at a time. It doesn't block while waiting for slow operations such as database queries, network requests or file I/O.
+>
+> Instead, it hands the waiting to the operating system (network sockets) or to libuv's thread pool (file I/O, DNS lookups, some crypto). Meanwhile, the main thread keeps running other JavaScript.
+>
+> When an operation completes, its callback or promise continuation is queued. Once the call stack is empty, Node runs the waiting promise continuations first, and then the event loop picks the next timer or I/O callback.
+>
+> The catch is that CPU-heavy JavaScript is never handed off automatically. While it runs, every other request waits.
+
 Three things to take away:
 
 1. **Your own JavaScript is never interrupted mid-function.** A function runs to completion before anything else runs. This makes a lot of reasoning simple — there are no surprise interruptions in the middle of your code.
