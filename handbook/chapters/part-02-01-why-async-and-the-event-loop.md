@@ -16,7 +16,7 @@ The habit that teaches asynchronous code fastest: **predict the output before yo
 
 #### Concept
 
-Node.js runs your JavaScript on **one thread** — one worker, doing one thing at a time. That sounds like a limitation, and it would be, except that Node does not sit idle during slow operations. When your code asks for something slow (a database query, a network call, a file read), Node hands that work off to the operating system, moves on to other work, and comes back to your code when the result is ready. The mechanism that juggles this is the **event loop**.
+Node.js runs your JavaScript on **one thread** — one worker, doing one thing at a time. That sounds like a limitation, and it would be, except that Node does not sit idle during slow operations. When your code asks for something slow (a database query, a network call, a file read), Node hands the waiting to the operating system or to a small pool of background threads, moves on to other work, and comes back to your code when the result is ready. The mechanism that juggles this is the **event loop**.
 
 #### Why does it exist?
 
