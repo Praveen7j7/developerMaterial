@@ -16,7 +16,12 @@ The habit that teaches asynchronous code fastest: **predict the output before yo
 
 #### Concept
 
-Node.js runs your JavaScript on **one thread** — one worker, doing one thing at a time. That sounds like a limitation, and it would be, except that Node does not sit idle during slow operations. When your code asks for something slow (a database query, a network call, a file read), Node hands the waiting to the operating system or to a small pool of background threads, moves on to other work, and comes back to your code when the result is ready. The mechanism that juggles this is the **event loop**.
+Node.js runs your JavaScript on **one thread** — one worker, doing one thing at a time. That sounds like a limitation, and it would be, except that Node does not sit idle during slow operations. When your code asks for something slow, Node does not wait for it on your one thread. It hands the waiting to one of two helpers:
+
+- **The operating system** waits for network work: API calls and most database queries.
+- **libuv's thread pool** does file reads and writes. libuv is the C library inside Node that provides the event loop. Its pool is a small group of background threads, 4 by default, separate from the one that runs your JavaScript.
+
+Meanwhile, your thread moves on to other work, and Node comes back to your code when the result is ready. The mechanism that juggles this is the **event loop**.
 
 #### Why does it exist?
 
